@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>바른말 도우미</title>
+<style>
+:root{--bg:#eef6ff;--card:#fff;--ink:#23304a;--sub:#5d6b86;--line:#d6e2f5;--blue:#8ec5ff;--blueD:#3b82d6;--mint:#bff0e0;--lav:#e3dcff;--bot:#f1ecff;--me:#d9f4ec;--warn:#fff3e0;--warnL:#e08a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141b2b;--card:#1d2740;--ink:#eaf0ff;--sub:#a5b2d0;--line:#34415f;--blue:#4a86c9;--blueD:#8ec5ff;--mint:#2a5c52;--lav:#3a3466;--bot:#2a2750;--me:#1f4a43;--warn:#4a3a1c;--warnL:#ffc266}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:hidden}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 28px}
+header{display:flex;gap:12px;align-items:center}
+.face{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--mint),var(--lav));display:grid;place-items:center;font-size:36px;flex:none;box-shadow:0 3px 10px #0002}
+h1{margin:0;font-size:26px}.sub{margin:0;color:var(--sub);font-size:16px}
+.intro{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:12px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0}
+.today{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:linear-gradient(120deg,var(--mint),var(--lav))}
+.today span{flex:1 1 200px}
+button{font:inherit;font-size:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 14px;cursor:pointer;min-height:44px}
+button:active{transform:scale(.98)}
+button.primary{background:var(--blueD);color:#fff;border-color:var(--blueD);font-weight:700}
+@media (prefers-color-scheme:dark){button.primary{color:#10203a}}
+button.mini{min-height:38px;padding:6px 12px;font-size:15px}
+button[aria-pressed="true"],.tabs button.on{background:var(--blue);border-color:var(--blueD);font-weight:700;color:#10203a}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0}.tabs button{flex:1 0 auto}
+.panel{display:none}.panel.on{display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.row b{width:100%}
+.chat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;height:min(52vh,440px);overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:92%;padding:10px 13px;border-radius:18px;word-break:break-word}
+.bubble p{margin:0 0 6px}.bubble p:last-child{margin:0}
+.bot{background:var(--bot);border-bottom-left-radius:4px;align-self:flex-start}
+.me{background:var(--me);border-bottom-right-radius:4px;align-self:flex-end}
+.tag{display:inline-block;background:var(--warn);color:var(--warnL);border-radius:10px;padding:1px 9px;font-size:15px;font-weight:700}
+.tag.ok{background:var(--mint);color:var(--ink)}
+.small{font-size:15px;color:var(--sub)}
+.alt{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}
+.alt span{flex:1}
+.inrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+textarea{flex:1 1 220px;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--card);color:var(--ink);resize:none}
+.inrow .primary{flex:1 1 140px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.stat div{background:var(--bot);border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font-size:28px}
+.hist{border-bottom:1px solid var(--line);padding:8px 0}
+ul{padding-left:20px;margin:6px 0}
+.prevent{text-align:center;color:var(--sub);margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="face" id="face">🙂</div><div><h1>바른말 도우미</h1><p class="sub">상처 주는 말 대신 마음을 전하는 말</p></div></header>
+<p class="intro">내가 무심코 사용한 말이 누군가에게 상처가 될 수 있어요. 바른말 도우미와 함께 더 좋은 표현을 찾아봐요!</p>
+<div class="card today"><b>💬 오늘의 바른말</b><span id="today"></span><button class="mini" id="newToday">다른 말 보기</button></div>
+
+<nav class="tabs" id="tabs">
+<button data-tab="chat" class="on">💬 대화</button><button data-tab="prac">✏️ 바꾸기 연습</button><button data-tab="hist">📜 기록</button><button data-tab="stat">📊 통계</button><button data-tab="guide">ℹ️ 안내</button>
+</nav>
+
+<section id="p-chat" class="panel on">
+<div class="row"><b>상황 선택</b>
+<button data-sit="friend" aria-pressed="true">① 친구와 대화</button>
+<button data-sit="comment" aria-pressed="false">② 온라인 댓글</button>
+<button data-sit="game" aria-pressed="false">③ 온라인 게임</button></div>
+<div id="chat" class="chat" aria-live="polite"></div>
+<div class="inrow"><textarea id="inp" rows="2" maxlength="200" placeholder="확인하고 싶은 표현을 입력해 주세요."></textarea><button id="send" class="primary">표현 확인하기</button></div>
+<div class="row"><b>시연 테스트</b>
+<button data-demo="0">친구 상황 테스트</button><button data-demo="1">온라인 댓글 테스트</button><button data-demo="2">게임 상황 테스트</button><button data-demo="3">일반 문장 테스트</button></div>
+<div class="row"><button id="exBtn">예시 문장 보기</button><button data-go="guide">사용 방법 안내</button><button data-go="stat">피드백 결과 확인</button><button id="reset">대화 초기화</button></div>
+<div id="ex" class="chips" hidden></div>
+</section>
+
+<section id="p-prac" class="panel card">
+<h2 style="margin-top:0">✏️ 표현 바꾸기 연습</h2>
+<p>아래 공격적인 표현을 상대방이 상처받지 않도록 바꿔 써 보세요.</p>
+<div class="bubble bot" id="pq" style="max-width:100%;font-weight:700"></div>
+<div class="inrow"><textarea id="pa" rows="2" maxlength="200" placeholder="내가 바꾼 표현을 써 보세요."></textarea><button id="pcheck" class="primary">확인하기</button></div>
+<button id="pnext">다음 문제</button>
+<div id="pres"></div>
+</section>
+
+<section id="p-hist" class="panel card"><h2 style="margin-top:0">📜 대화 기록</h2><p class="small">이 기록은 지금 열려 있는 화면에서만 유지돼요. 새로고침하면 사라지고, 어디에도 저장·전송되지 않아요.</p><div id="histList"></div></section>
+
+<section id="p-stat" class="panel card"><h2 style="margin-top:0">📊 통계</h2><div class="stat" id="statBox"></div><div id="statMore"></div><p class="small">연습 문제는 통계에 포함되지 않아요.</p></section>
+
+<section id="p-guide" class="panel card">
+<h2 style="margin-top:0">ℹ️ 사용 방법</h2>
+<ul><li>상황(친구·댓글·게임)을 고르고 표현을 입력한 뒤 <b>표현 확인하기</b>를 눌러요.</li><li>공격적 표현이 감지되면 이유와 대체 표현이 나와요. <b>복사</b>로 문장을 가져갈 수 있어요.</li><li>시연 테스트 버튼은 예시 문장을 바로 분석해요.</li></ul>
+<h2>⚠️ 이 챗봇의 한계</h2>
+<p>생성형 AI가 아니라, 미리 등록한 표현 <span id="dictN"></span>개와 규칙으로 작동하는 교육용 프로토타입이에요.</p>
+<ul><li>등록되지 않은 신조어나 변형 표현은 감지하지 못할 수 있어요.</li><li>문맥과 비꼼의 의미를 완벽하게 판단할 수 없어요.</li><li>같은 단어도 상황에 따라 의미가 달라질 수 있어요.</li><li>대체 표현은 참고용이며, 최종 판단은 사용자가 해요.</li></ul>
+<p class="small">개선 과제: 신조어 사전 확장, 문맥 분석, 사용자 피드백으로 사전 개선.</p>
+<h2>🔒 개인정보</h2>
+<p>입력한 문장은 이 기기의 브라우저 안에서만 처리돼요. 외부로 보내거나 저장하지 않아요.</p>
+</section>
+
+<p class="prevent">말은 습관이 되고, 습관은 문화가 됩니다.<br>온라인에서도 말의 책임은 사라지지 않습니다.</p>
+</div>
+
+<script>
+// <CORE> ───────── 사전(데이터)과 판별 알고리즘 ─────────
+// 1) 정규화: 소문자 → 공백·문장부호 제거 → 3번 이상 반복된 글자를 2번으로 줄임
+const N=s=>String(s).toLowerCase().replace(/[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ]/g,'').replace(/(.)\1{2,}/g,'$1$1');
+const C={Y:'욕설',A:'외모 비하',B:'능력 비하',C:'인격 모독',D:'차별 및 혐오 표현',E:'조롱 및 무시',F:'위협 및 공격적 표현',G:'일반적인 의견 표현'};
+const PR={F:0,D:1,C:2,Y:3,A:4,B:5,E:6,G:7}; // 여러 표현이 걸리면 더 심각한 유형을 대표로 선택
+const FB={Y:'욕설은 듣는 사람에게 공격으로 느껴지고, 말하는 나의 감정도 더 격해지게 만들 수 있어요.',A:'외모를 비하하는 말은 상대방의 자존감에 오래 상처로 남을 수 있어요.',B:'이 표현은 상대방의 능력을 무시하는 말로 받아들여질 수 있어요.',C:'사람 자체를 깎아내리는 말은 인격을 모독하는 표현이 될 수 있어요.',D:'특정 집단을 싸잡아 낮추는 말은 차별과 혐오 표현이 될 수 있어요.',E:'상대를 비웃거나 대화를 끊는 말은 존중받지 못한다는 느낌을 줄 수 있어요.',F:'두려움을 주는 위협적인 말은 장난이라도 심각한 언어폭력이 될 수 있어요.'};
+// 2) 상황별 한마디 (feedback)와 상황별 대체 표현 (카테고리 × 상황)
+const TAIL={friend:'친구 사이에서는 장난이라도 상처가 오래 남을 수 있어요.',comment:'댓글은 기록으로 남고 많은 사람이 볼 수 있어요.',game:'게임 속 팀원도 화면 너머의 실제 사람이에요.'};
+const S={
+friend:{Y:'지금 너무 화가 나서 그래. 잠깐 숨 고르고 다시 얘기하자.',A:'나는 네 모습 그대로도 괜찮다고 생각해.',B:'아직 익숙하지 않은 것 같아. 같이 해 보면 어떨까?',C:'그 행동이 나는 좀 서운했어. 이유를 얘기해 줄래?',D:'사람마다 생각과 상황이 다르니까, 한 사람 한 사람을 보고 이야기하자.',E:'네 말도 들어볼게. 내 생각도 말해도 될까?',F:'나 지금 많이 화났어. 감정이 가라앉으면 다시 말하자.'},
+comment:{Y:'표현이 거칠었어요. 정중하게 다시 말씀드릴게요.',A:'외모 얘기는 빼고, 내용에 대한 의견만 말씀드릴게요.',B:'이 부분은 이렇게 보완하면 더 좋을 것 같아요.',C:'글쓴이가 아니라 글의 내용에 대해 의견을 남길게요.',D:'특정 집단으로 묶지 않고 구체적인 사례만 이야기해 볼게요.',E:'저는 다른 생각인데, 근거를 말씀드려도 될까요?',F:'불편한 점이 있다면 정중하게 의견을 남기거나 신고할게요.'},
+game:{Y:'방금 판이 잘 안 풀려서 답답해. 다음 판은 침착하게 해 보자.',A:'게임 얘기만 하자. 다음 판 전략을 같이 짜 보자.',B:'다음에는 서로 호흡을 맞춰보자.',C:'방금 플레이는 아쉬웠지만 다음 판에 같이 만회해 보자.',D:'다 같이 즐기는 게임이니까 서로 배려하면서 하자.',E:'실수는 누구나 해. 다음 판에 같이 잘해 보자.',F:'나 지금 흥분했어. 잠깐 쉬었다가 다시 하자.'}};
+const DEF={Y:['지금 감정이 격해져 있어. 잠깐 쉬고 이야기하고 싶어.','나는 지금 속상하고 화가 나. 왜 그런지 차근차근 말해 볼게.'],A:['외모 대신 오늘 있었던 일이나 행동에 대해 이야기해 보자.','나는 겉모습보다 그 사람의 노력을 더 보고 싶어.'],B:['어느 부분이 어려웠는지 말해 줄래? 같이 방법을 찾아보자.','누구나 실수할 수 있어. 다음에는 이렇게 해 보면 어떨까?'],C:['사람이 아니라 그 행동이 나에게는 불편했어.','그 행동 때문에 속상했어. 이유를 이야기해 줄래?'],D:['사람은 집단이 아니라 한 명 한 명이 다르다고 생각해.','특정 집단으로 묶지 않고 구체적인 상황을 이야기해 볼게.'],E:['서로 생각이 다른 것 같아. 차근차근 이야기해 보자.','네 생각이 궁금해. 내 생각도 말해도 될까?'],F:['나는 지금 많이 화가 났어. 진정한 뒤에 다시 이야기하자.','불편한 점은 폭력적인 말 대신 솔직하게 말해 볼게.'],G:['이유를 구체적으로 덧붙이면 상대방이 더 잘 이해할 수 있어요.','“나는 ~해서 ~하게 느꼈어” 형태로 말해 보세요.']};
+// 3) 등록 표현: [유형, [키워드들], [전용 대체 표현 2개(선택)]]
+const RAW=[
+['Y',['씨발','시발','ㅅㅂ','씨바','시바']],['Y',['병신','ㅂㅅ','븅신']],['Y',['지랄','ㅈㄹ','염병']],['Y',['좆같','ㅈ같','엿먹어']],['Y',['개새끼','새끼야','쌍놈','쌍년']],['Y',['빡치','빡쳐','열받네','열받아','뚜껑열려']],
+['A',['못생','못난이','추하다','추해']],['A',['돼지','뚱뚱','뚱땡','살좀빼']],['A',['거울좀봐','얼굴이왜그래','얼굴이그모양']],['A',['냄새나','더러워','씻고다녀']],['A',['대머리','키작','난쟁이','땅꼬마']],['A',['다리짧','피부가왜그래','몸매가그게']],
+['B',['멍청','멍텅구리','멍청이'],['이 부분은 이해하기 어려웠을 수 있어. 같이 천천히 살펴보자.','내 생각은 조금 달라. 이렇게 해 보면 어떨까?']],
+['B',['바보','바부','돌머리','돌대가리','머저리']],
+['B',['무능','쓸모없','쓸모가없','도움이안돼','도움이안되'],['이 부분은 도움이 더 필요해 보여. 어떻게 도울 수 있을까?','역할을 다시 나눠 보면 좋을 것 같아.']],
+['B',['왜이렇게못해','왜이리못해','못하면하지마','똥손','실력이왜그래'],['다음에는 서로 호흡을 맞춰보자.','방금은 아쉬웠지만 다음 판에 같이 만회해 보자.']],
+['B',['민폐','짐덩이','트롤','게임접어','접어라','접으세요']],
+['B',['그것도몰라','그것도못해','그것도모르','이것도몰라','이것도못해','공부도못']],
+['B',['발연기','재능없','소질없']],
+['C',['미친놈','미친년','미쳤냐','또라이','정신나갔','정신병']],['C',['쓰레기','찌꺼기','인간말종','인성쓰레기']],['C',['찌질','루저','찐따']],['C',['재수없','꼴값','꼴보기싫','역겨워','역겹다','토나와']],['C',['기생충','벌레같','벌레야','버러지','걸레']],['C',['관종','설레발','나대지마','나대네']],
+['D',['맘충','틀딱','급식충','노인네','늙은이']],['D',['한남','김치녀','된장녀','여자는원래','여자가그렇지','남자는원래','남자가그렇지']],['D',['짱깨','쪽바리','똥남아','조선족']],['D',['장애인같','장애인이냐','정신병자']],['D',['게이냐','호모같','동성애자같']],
+['E',['웃기네','어이가없네','한심','수준떨어지','수준하고는','수준이왜이래','유치하네','유치해'],['그 방식은 나에게 아쉽게 느껴졌어. 이유를 말해 볼게.','다른 방법도 있을 것 같아. 함께 생각해 보자.']],
+['E',['말이안통','말안통','대화가안돼','대화가안되','소통이안돼'],['우리 서로 생각이 다른 것 같아. 차근차근 이야기해 보자.','내 설명이 부족했나 봐. 다시 한번 말해 볼게.']],
+['E',['개소리','헛소리','아무말','소설쓰네','알빠노','알바아니','너나잘해','어쩌라고']],
+['E',['꼬우면','싫으면나가','싫으면말아','불만이면','할말없으면']],
+['E',['꺼져','닥쳐','입닥쳐','말걸지마','상종못','상종안'],['지금은 이야기하기 어려워. 잠깐 시간을 갖자.','조금 쉬었다가 다시 이야기하고 싶어.']],
+['E',['너때문에','네탓','니탓','탓이야','네잘못이잖'],['우리 모두 아쉬운 판이었어. 다음에는 같이 방법을 찾아보자.','결과가 아쉬워서 속상해. 어떤 점을 바꾸면 좋을지 이야기해 보자.']],
+['E',['공부해라','배워라','눈이삐','눈깔','생각좀하고','머리는장식','머리는폼']],
+['F',['죽여버','죽인다','죽어버려','죽을래','뒤질래','뒤져라','죽어라','죽었으면']],['F',['때릴','패버','맞을래','맞아볼래','한대칠','가만안둬','가만안둘','두고봐','각오해']],['F',['찾아간다','학교끝나고','신상털','신상까','다털어','소문내','퍼뜨릴','왕따시킬']],
+['G',['짜증','열받는','답답','속상','화나','서운'],['지금 상황이 조금 속상하고 답답해.','지금 기분이 좋지 않아. 잠깐 정리하고 이야기해도 될까?']],
+['G',['싫어','별로','마음에안','동의하지않','동의못','반대','다른생각','다르게생각','이해가안']]
+];
+const E=RAW.map(([c,k,a])=>({c,k:k.map(N),a}));
+const KW_COUNT=E.reduce((n,e)=>n+e.k.length,0);
+const POS=/고마워|감사|즐거웠|잘했|최고|좋았|재밌|응원|미안|화이팅|파이팅|멋지|대단|좋아해/;
+// 4) 판별: 키워드 포함 검색 → 예외 규칙 → 유형 결정
+function analyze(raw){
+  const t=N(raw); if(!t) return {type:'empty'};
+  const hits=[]; E.forEach(e=>e.k.forEach(k=>{ if(t.includes(k)) hits.push({e,k}); }));
+  const agg=hits.filter(h=>h.e.c!=='G'), op=hits.filter(h=>h.e.c==='G');
+  if(agg.length){
+    agg.sort((a,b)=>PR[a.e.c]-PR[b.e.c]||b.k.length-a.k.length);
+    const p=agg[0];
+    // 예외 ①: 표현 자체를 언급·인용하는 문맥 ("~라고 말하지 말자")
+    if(/라고(말|했|한|들|쓰|하지)|이란말|라는말|쓰지말|쓰지않|하지말자|표현은/.test(t)) return {type:'quote',p};
+    // 예외 ②: 자기 자신을 향한 말
+    if(/^(내가|나는|난|제가)/.test(t)&&['A','B','C'].includes(p.e.c)) return {type:'self',p};
+    // 예외 ③: 응원·격려와 함께 쓰인 능력 관련 표현
+    if(p.e.c==='B'&&/괜찮|응원|화이팅|파이팅/.test(t)) return {type:'pos',p};
+    return {type:'agg',p,all:agg};
+  }
+  if(op.length) return {type:'opinion',p:op[0]};
+  if(POS.test(t)) return {type:'pos'};
+  return {type:'unknown'};
+}
+// 5) 대체 표현 선택: 상황별 문장 1개 + 표현 전용(또는 유형 기본) 문장
+function alts(p,sit){
+  const c=p.e.c, base=p.e.a||DEF[c], out=[];
+  if(c!=='G'&&S[sit]) out.push(S[sit][c]);
+  base.forEach(x=>{ if(!out.includes(x)) out.push(x); });
+  return out.slice(0,3);
+}
+// </CORE>
+
+// ───────── 화면 동작 ─────────
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const el=(t,c,x)=>{const n=document.createElement(t); if(c)n.className=c; if(x!=null)n.textContent=x; return n;};
+const SIT={friend:'친구와 대화',comment:'온라인 댓글',game:'온라인 게임'};
+let sit='friend', hist=[], stats;
+const freshStats=()=>({total:0,agg:0,gen:0,unk:0,sit:{friend:0,comment:0,game:0},cat:{}});
+stats=freshStats();
+$('#dictN').textContent=KW_COUNT;
+
+const TODAY=['“그 의견도 일리가 있어. 내 생각도 말해 볼게.”','“도와줘서 고마워. 덕분에 힘이 됐어.”','“실수해도 괜찮아. 다음에 같이 해 보자.”','“네 이야기를 더 듣고 싶어.”','“나는 이렇게 느꼈어. 네 생각은 어때?”','“오늘 열심히 해 줘서 고마워.”','“우리 서로 다른 점을 존중해 보자.”','“속상했지만, 차분히 이야기해 볼게.”'];
+let ti=-1; const showToday=()=>{let n;do{n=Math.floor(Math.random()*TODAY.length)}while(n===ti);ti=n;$('#today').textContent=TODAY[n];};
+showToday(); $('#newToday').onclick=showToday;
+
+function copyText(txt,btn){
+  const done=()=>{const o=btn.textContent;btn.textContent='복사됨 ✓';setTimeout(()=>btn.textContent=o,1400);};
+  const fb=()=>{const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){btn.textContent='길게 눌러 복사';}a.remove();};
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done,fb); else fb();
+}
+function altBox(list){
+  const w=el('div'); w.appendChild(el('p','small','💡 이렇게 바꿔 말해 볼까요? (참고용이에요)'));
+  list.forEach(x=>{const r=el('div','alt');r.appendChild(el('span','',x));const b=el('button','mini','복사');b.onclick=()=>copyText(x,b);r.appendChild(b);w.appendChild(r);});
+  return w;
+}
+function mood(m){$('#face').textContent=m;}
+function scrollChat(){const c=$('#chat');c.scrollTop=c.scrollHeight;}
+
+// 결과 → 말풍선
+function render(r){
+  const box=el('div','bubble bot'), add=(t,c)=>box.appendChild(el('p',c||'',t));
+  let label='', kind='gen';
+  if(r.type==='agg'){
+    const c=r.p.e.c; mood('😮'); kind='agg'; label=C[c];
+    const tg=el('span','tag','⚠ '+C[c]+' 감지'); const p0=el('p'); p0.appendChild(tg); box.appendChild(p0);
+    add('잠깐! '+FB[c]+' '+TAIL[sit]);
+    add('감지된 표현: “'+r.p.k+'”'+(r.all.length>1?' 외 '+(r.all.length-1)+'개':''),'small');
+    add('상대방에게 상처를 주지 않으면서 자신의 의견을 전달해 볼까요?');
+    box.appendChild(altBox(alts(r.p,sit)));
+  }else if(r.type==='opinion'){
+    mood('🙂'); label='일반적인 의견 표현';
+    const p0=el('p');p0.appendChild(el('span','tag ok','일반적인 의견 표현'));box.appendChild(p0);
+    add('공격적인 표현은 감지되지 않았어요. 감정이나 의견을 솔직하게 말하는 건 좋아요. 이유를 덧붙이면 더 잘 전달돼요.');
+    box.appendChild(altBox(alts(r.p,sit)));
+  }else if(r.type==='quote'){
+    mood('🤔'); label='표현을 언급하는 문맥';
+    add('표현 자체를 이야기하는 문맥으로 보여서 공격적 표현으로 판단하지 않았어요. 이런 말을 직접 쓰지 않으려는 마음이 좋아요!');
+  }else if(r.type==='self'){
+    mood('🤔'); label='자기 자신을 향한 말';
+    add('자신을 향한 말이네요. 스스로에게도 따뜻한 말을 건네 보면 어떨까요? 정말 힘들다면 믿을 수 있는 사람에게 이야기해 보세요.');
+  }else if(r.type==='pos'){
+    mood('😊'); label='존중하는 표현';
+    add('서로 존중하는 좋은 표현이에요! 앞으로도 상대방을 배려하는 대화를 이어가 보세요.');
+  }else{
+    mood('🤔'); kind='unk'; label='분석 데이터 없음';
+    add('아직 이 표현에 대한 분석 데이터가 충분하지 않아요. 상대방의 입장에서 한 번 더 생각해 보고 표현을 선택해 보세요.');
+  }
+  return {box,label,kind};
+}
+function submit(raw,fromDemo){
+  raw=(raw||'').trim(); if(!raw){ $('#inp').focus(); return; }
+  const r=analyze(raw);
+  const me=el('div','bubble me',raw); me.appendChild(el('div','small','['+SIT[sit]+']')); $('#chat').appendChild(me);
+  const out=render(r); $('#chat').appendChild(out.box); scrollChat();
+  stats.total++; stats.sit[sit]++;
+  if(out.kind==='agg'){stats.agg++; const n=C[r.p.e.c]; stats.cat[n]=(stats.cat[n]||0)+1;} else if(out.kind==='unk') stats.unk++; else stats.gen++;
+  hist.push({time:new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}),text:raw,sit,label:out.label,kind:out.kind,alt:r.type==='agg'?alts(r.p,sit)[0]:''});
+  $('#inp').value=''; renderHist(); renderStats();
+}
+function renderHist(){
+  const w=$('#histList'); w.textContent='';
+  if(!hist.length){w.appendChild(el('p','small','아직 기록이 없어요.'));return;}
+  hist.slice().reverse().forEach(h=>{const d=el('div','hist');d.appendChild(el('div','',h.time+' · '+SIT[h.sit]));d.appendChild(el('div','','“'+h.text+'”'));d.appendChild(el('div','small',(h.kind==='agg'?'⚠ ':'')+h.label+(h.alt?' → '+h.alt:'')));w.appendChild(d);});
+}
+function renderStats(){
+  const b=$('#statBox'); b.textContent='';
+  [['총 입력 문장',stats.total],['공격적 표현 감지',stats.agg],['일반 표현',stats.gen],['분석 데이터 없음',stats.unk]].forEach(([l,v])=>{const d=el('div');d.appendChild(el('b','',v));d.appendChild(document.createTextNode(l));b.appendChild(d);});
+  const m=$('#statMore'); m.textContent='';
+  m.appendChild(el('p','','상황별 입력: 친구와 대화 '+stats.sit.friend+'회 · 온라인 댓글 '+stats.sit.comment+'회 · 온라인 게임 '+stats.sit.game+'회'));
+  const cs=Object.entries(stats.cat); m.appendChild(el('p','',cs.length?'감지된 유형: '+cs.map(([k,v])=>k+' '+v).join(', '):'감지된 유형: 아직 없음'));
+}
+// 상황 선택 / 탭
+$$('[data-sit]').forEach(b=>b.onclick=()=>{sit=b.dataset.sit;$$('[data-sit]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+function go(t){$$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));}
+$$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('#send').onclick=()=>submit($('#inp').value);
+$('#inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit($('#inp').value);}});
+// 시연 버튼: 상황을 맞추고 예시 문장을 바로 분석
+const DEMO=[['friend','너 진짜 멍청하다.'],['comment','이딴 글을 올리다니 한심하네.'],['game','게임 왜 이렇게 못해?'],['friend','오늘 정말 즐거웠어.']];
+$$('[data-demo]').forEach(b=>b.onclick=()=>{const [s,t]=DEMO[b.dataset.demo];$$('[data-sit]').forEach(x=>{if(x.dataset.sit===s)x.click();});go('chat');$('#inp').value=t;submit(t,true);});
+// 예시 문장
+const EXS=['너 진짜 멍청하다.','게임 왜 이렇게 못해?','너랑은 말이 안 통해.','오늘 정말 즐거웠어.','진짜 짜증 나.','너 때문에 졌잖아.','너나 잘해.','난 그 의견에 동의하지 않아.'];
+$('#exBtn').onclick=()=>{const x=$('#ex');x.hidden=!x.hidden;if(!x.children.length)EXS.forEach(t=>{const b=el('button','mini',t);b.onclick=()=>{$('#inp').value=t;$('#inp').focus();};x.appendChild(b);});};
+// 초기화
+function greet(){$('#chat').textContent='';const b=el('div','bubble bot','안녕! 나는 바른말 도우미야 😊 상황을 고르고, 확인하고 싶은 표현을 입력해 줘. 더 좋은 표현을 같이 찾아볼게!');$('#chat').appendChild(b);mood('🙂');}
+$('#reset').onclick=()=>{hist=[];stats=freshStats();greet();renderHist();renderStats();};
+// 연습
+const PQ=['너 때문에 졌잖아.','얼굴이 왜 그래? 거울 좀 봐.','닥치고 있어.','이것도 몰라?','너나 잘해.','학교 끝나고 보자.','진짜 짜증 나.','너랑은 말이 안 통해.'];
+let pi=0; function showQ(){pi=Math.floor(Math.random()*PQ.length);$('#pq').textContent='“'+PQ[pi]+'”';$('#pa').value='';$('#pres').textContent='';}
+$('#pnext').onclick=showQ; showQ();
+$('#pcheck').onclick=()=>{
+  const a=$('#pa').value.trim(); const w=$('#pres'); w.textContent=''; if(!a){w.appendChild(el('p','','바꾼 표현을 먼저 써 보세요.'));return;}
+  const mine=analyze(a), orig=analyze(PQ[pi]);
+  w.appendChild(el('p','',mine.type==='agg'?'아직 공격적인 표현이 남아 있어요: “'+mine.p.k+'”. 감정은 “나는 ~해서 ~했어”처럼 나를 주어로 말해 보세요.':'좋아요! 공격적인 표현이 감지되지 않았어요. (사전 기반 검사라 완벽하지는 않아요.)'));
+  if(orig.p) w.appendChild(altBox(alts(orig.p,'friend')));
+};
+greet(); renderHist(); renderStats();
+</script>
+</body>
+</html>

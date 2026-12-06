@@ -1,0 +1,629 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>학교폭력 예방 챗봇 - 다솜이</title>
+    <!-- FontAwesome Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Noto Sans KR Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #FFB6C1;
+            --secondary-pink: #FFD1DC;
+            --primary-purple: #BDB2FF;
+            --bg-purple: #F3E9FF;
+            --soft-white: #FFFFFF;
+            --text-dark: #333333;
+            --text-gray: #777777;
+            --danger-color: #FF6B6B;
+            --safe-color: #51CF66;
+            --shadow: 0 8px 20px rgba(189, 178, 255, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans KR', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #E8E3F5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        /* 스마트폰 형태의 앱 컨테이너 */
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            height: 100vh;
+            background-color: var(--bg-purple);
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (min-height: 700px) and (min-width: 450px) {
+            .app-container {
+                height: 92vh;
+                border-radius: 35px;
+                border: 8px solid #FFFFFF;
+            }
+        }
+
+        /* 헤더 영역 */
+        .header {
+            background: linear-gradient(135deg, var(--primary-pink), var(--primary-purple));
+            color: var(--soft-white);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        .header-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-img-wrap {
+            position: relative;
+        }
+
+        .profile-img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background-color: #FFF;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 22px;
+            color: var(--primary-pink);
+            border: 2px solid #FFF;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .online-badge {
+            width: 12px;
+            height: 12px;
+            background-color: var(--safe-color);
+            border: 2px solid #FFF;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 0;
+            right: 0;
+        }
+
+        .header-info h1 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-info p {
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+
+        .header-actions {
+            font-size: 1.2rem;
+            cursor: pointer;
+            opacity: 0.9;
+        }
+
+        /* 채팅 화면 영역 */
+        .chat-body {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            scroll-behavior: smooth;
+        }
+
+        .chat-body::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .chat-body::-webkit-scrollbar-thumb {
+            background-color: rgba(189, 178, 255, 0.5);
+            border-radius: 4px;
+        }
+
+        /* 날짜 구분선 */
+        .date-divider {
+            text-align: center;
+            margin: 8px 0;
+        }
+
+        .date-divider span {
+            background-color: rgba(255, 255, 255, 0.6);
+            color: var(--text-gray);
+            font-size: 0.75rem;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        /* 메시지 그룹 */
+        .message-row {
+            display: flex;
+            gap: 8px;
+            max-width: 85%;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-row.bot {
+            align-self: flex-start;
+        }
+
+        .message-row.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .bot-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #FFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: var(--primary-purple);
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .message-content {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sender-name {
+            font-size: 0.75rem;
+            color: var(--text-gray);
+            margin-bottom: 4px;
+            margin-left: 2px;
+        }
+
+        .message-bubble {
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 0.9rem;
+            line-height: 1.45;
+            position: relative;
+            word-break: break-word;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .bot .message-bubble {
+            background-color: var(--soft-white);
+            color: var(--text-dark);
+            border-top-left-radius: 4px;
+        }
+
+        .user .message-bubble {
+            background-color: var(--primary-pink);
+            color: #4A1521;
+            border-top-right-radius: 4px;
+            font-weight: 500;
+        }
+
+        .message-time {
+            font-size: 0.65rem;
+            color: var(--text-gray);
+            margin-top: 4px;
+            align-self: flex-end;
+            margin-left: 4px;
+            margin-right: 4px;
+        }
+
+        /* 피드백 카드 */
+        .feedback-card {
+            margin-top: 6px;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .feedback-card.danger {
+            background-color: #FFF0F0;
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .feedback-card.safe {
+            background-color: #F0FFF4;
+            border-left: 4px solid var(--safe-color);
+        }
+
+        .status-tag {
+            display: inline-block;
+            font-weight: 700;
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+        }
+
+        .status-tag.danger { color: var(--danger-color); }
+        .status-tag.safe { color: var(--safe-color); }
+
+        .feedback-detail {
+            margin-bottom: 6px;
+            color: #555;
+        }
+
+        .feedback-detail strong {
+            color: var(--text-dark);
+        }
+
+        .recommendation {
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 8px;
+            border-radius: 8px;
+            margin: 6px 0;
+            color: #2B4C7E;
+            font-weight: 500;
+        }
+
+        .advice {
+            font-size: 0.8rem;
+            color: #666;
+            font-style: italic;
+            margin-top: 4px;
+        }
+
+        /* 입력창 영역 */
+        .chat-footer {
+            padding: 12px 16px;
+            background-color: #FFF;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.03);
+        }
+
+        .input-wrapper {
+            flex: 1;
+            background-color: #F5F5F7;
+            border-radius: 24px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            border: 1px solid #E5E5EA;
+            transition: all 0.2s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--primary-purple);
+            background-color: #FFF;
+            box-shadow: 0 0 0 2px rgba(189, 178, 255, 0.3);
+        }
+
+        .chat-input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+        }
+
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-pink), var(--primary-purple));
+            border: none;
+            color: white;
+            font-size: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.1s ease, opacity 0.2s;
+            flex-shrink: 0;
+        }
+
+        .send-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* 퀵 칩 스크롤 */
+        .quick-chips {
+            display: flex;
+            gap: 6px;
+            padding: 0 16px 10px 16px;
+            overflow-x: auto;
+            background-color: var(--bg-purple);
+        }
+
+        .quick-chips::-webkit-scrollbar {
+            display: none;
+        }
+
+        .chip {
+            background-color: #FFF;
+            color: var(--text-dark);
+            font-size: 0.75rem;
+            padding: 6px 12px;
+            border-radius: 16px;
+            white-space: nowrap;
+            cursor: pointer;
+            border: 1px solid rgba(189, 178, 255, 0.4);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: all 0.2s;
+        }
+
+        .chip:hover {
+            background-color: var(--secondary-pink);
+            border-color: var(--primary-pink);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- 상단 헤더 -->
+        <header class="header">
+            <div class="header-profile">
+                <div class="profile-img-wrap">
+                    <div class="profile-img">
+                        <i class="fa-solid fa-heart"></i>
+                    </div>
+                    <div class="online-badge"></div>
+                </div>
+                <div class="header-info">
+                    <h1>다솜이 <i class="fa-solid fa-sparkles" style="font-size: 0.8rem; color: #FFE600;"></i></h1>
+                    <p>학교폭력 예방 & 바른 언어 도우미</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <i class="fa-solid fa-circle-info" title="도움말" onclick="showHelp()"></i>
+            </div>
+        </header>
+
+        <!-- 채팅 본문 -->
+        <main class="chat-body" id="chatBody">
+            <div class="date-divider">
+                <span>오늘</span>
+            </div>
+
+            <!-- 다솜이 첫 인사 -->
+            <div class="message-row bot">
+                <div class="bot-avatar">
+                    <i class="fa-solid fa-heart"></i>
+                </div>
+                <div class="message-content">
+                    <span class="sender-name">다솜이</span>
+                    <div class="message-bubble">
+                        안녕! 나는 너희들의 다정한 언어 친구 <b>'다솜이'</b>야. 🌸<br><br>
+                        내가 친구들과 대화할 때 혹시 상처를 줄 수 있는 표현이 있는지 점검해 줄게! 테스트하고 싶은 문장을 입력해 봐~
+                    </div>
+                </div>
+                <span class="message-time" id="initTime">오전 9:00</span>
+            </div>
+        </main>
+
+        <!-- 예시 버튼 칩 -->
+        <div class="quick-chips">
+            <div class="chip" onclick="setInput('오늘 너무 수고했어 내일 보자!')">😊 수고했어</div>
+            <div class="chip" onclick="setInput('너 진짜 짜증난다 완전 킹받네')">😡 짜증난다/킹받네</div>
+            <div class="chip" onclick="setInput('쟤는 왜 저래? 은근히 사람 무시하네')">👀 은근히 무시</div>
+            <div class="chip" onclick="setInput('너 빼고 우리끼리 놀러 갈 거임')">💔 따돌림 표현</div>
+        </div>
+
+        <!-- 입력 하단바 -->
+        <footer class="chat-footer">
+            <div class="input-wrapper">
+                <input type="text" id="userInput" class="chat-input" placeholder="메시지를 입력하세요..." onkeypress="handleKeyPress(event)">
+            </div>
+            <button class="send-btn" onclick="sendMessage()" id="sendBtn">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </footer>
+    </div>
+
+    <script>
+        function getCurrentTime() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const ampm = hours >= 12 ? '오후' : '오전';
+            hours = hours % 12;
+            hours = hours ? hours : 12; 
+            return `${ampm} ${hours}:${minutes}`;
+        }
+
+        document.getElementById('initTime').innerText = getCurrentTime();
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function setInput(text) {
+            document.getElementById('userInput').value = text;
+            document.getElementById('userInput').focus();
+        }
+
+        function showHelp() {
+            alert("💖 다솜이는 언어폭력, 비하, 따돌림, 은근히 눈치 주는 표현을 감지하여 고운 말로 바꿔주는 언어 예방 챗봇입니다.");
+        }
+
+        // [챗봇 백엔드 로직 - 키워드 데이터베이스 업데이트]
+        const toxicDatabase = [
+            {
+                keywords: ['킹받네', '짜증난다', '짜증나', '킹받', '열받네', '개짜증', '빡치네', '빡친'],
+                category: '감정적 공격 및 자극적 비난 표현',
+                recommendation: '“지금 상황이 내 마음대로 안 돼서 조금 속상해” 또는 “내 감정을 정리할 시간이 필요한 것 같아”',
+                advice: '상대방에게 공격적으로 감정을 표출하기보다, 내가 느낀 감정과 이유를 차분히 전달해 보세요.'
+            },
+            {
+                keywords: ['바보', '멍청', '병신', '지랄', '시발', '개새', '존나', '꺼져', '죽어', '미친'],
+                category: '직접적인 욕설 및 비하 표현',
+                recommendation: '“그 행동은 나랑 안 맞는 것 같아” 또는 “조금 서운해”',
+                advice: '화가 날 때는 상대방 전체를 비하하기보다 내 솔직한 기분을 이야기해 보세요.'
+            },
+            {
+                keywords: ['왕따', '아웃사이더', '아따', '찌질이', '찐따', '너 빼고', '끼지마', '오지마'],
+                category: '배척 및 따돌림 표현',
+                recommendation: '“다음에는 다 같이 함께하자!”, “이번에는 다 함께하고 싶어”',
+                advice: '누군가를 소외시키는 말은 깊은 상처가 됩니다. 함께하는 기쁨을 나눠봐요.'
+            },
+            {
+                keywords: ['눈치', '왜 저래', '주제', '분수', '꼴에', '설치네', '나대', '극혐', '아싸'],
+                category: '은근히 눈치 주거나 압박하는 표현',
+                recommendation: '“너의 스타일도 존중해”, “서로 조금씩 양보하자”',
+                advice: '비꼬는 태도 대신 상대의 행동에 대해 정중하게 의견을 건네는 것은 어떨까요?'
+            },
+            {
+                keywords: ['돼지', '멸치', '못생', '얼굴이', '뚱뚱', '키 작', '몸매'],
+                category: '외모 비하 및 외모 평가 표현',
+                recommendation: '“너는 너만의 개성과 매력이 있어!”',
+                advice: '외모에 대한 평가나 지적은 상대방의 자존감을 낮출 수 있어요.'
+            }
+        ];
+
+        function analyzeText(text) {
+            let detectedIssues = [];
+
+            for (let data of toxicDatabase) {
+                for (let kw of data.keywords) {
+                    if (text.includes(kw)) {
+                        detectedIssues.push({
+                            keyword: kw,
+                            category: data.category,
+                            recommendation: data.recommendation,
+                            advice: data.advice
+                        });
+                        break; 
+                    }
+                }
+            }
+
+            if (detectedIssues.length > 0) {
+                const issue = detectedIssues[0];
+                return {
+                    isSafe: false,
+                    badge: "🔴 [언어폭력 표현 감지]",
+                    detail: `문장 중 <strong>'${issue.keyword}'</strong> 표현이 감지되었습니다. (${issue.category})`,
+                    recommendation: issue.recommendation,
+                    advice: issue.advice
+                };
+            } else {
+                return {
+                    isSafe: true,
+                    badge: "🟢 [안전한 대화입니다]",
+                    message: "상대방을 배려하는 다정하고 훌륭한 언어 표현이에요! 지금처럼 따뜻한 대화를 이어가 주세요. 🌸"
+                };
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            const timeStr = getCurrentTime();
+            const chatBody = document.getElementById('chatBody');
+
+            const userRow = document.createElement('div');
+            userRow.className = 'message-row user';
+            userRow.innerHTML = `
+                <div class="message-content">
+                    <div class="message-bubble">${escapeHtml(text)}</div>
+                </div>
+                <span class="message-time">${timeStr}</span>
+            `;
+            chatBody.appendChild(userRow);
+
+            input.value = '';
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            setTimeout(() => {
+                const result = analyzeText(text);
+                const botRow = document.createElement('div');
+                botRow.className = 'message-row bot';
+
+                let responseHtml = '';
+
+                if (result.isSafe) {
+                    responseHtml = `
+                        <div class="message-bubble">
+                            <div class="feedback-card safe">
+                                <span class="status-tag safe">${result.badge}</span>
+                                <p style="color:#2B5932;">${result.message}</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    responseHtml = `
+                        <div class="message-bubble">
+                            <div class="feedback-card danger">
+                                <span class="status-tag danger">${result.badge}</span>
+                                <div class="feedback-detail">${result.detail}</div>
+                                <div class="recommendation">
+                                    💡 <strong>바른 언어 추천:</strong><br>
+                                    ${result.recommendation}
+                                </div>
+                                <div class="advice">💬 ${result.advice}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                botRow.innerHTML = `
+                    <div class="bot-avatar">
+                        <i class="fa-solid fa-heart"></i>
+                    </div>
+                    <div class="message-content">
+                        <span class="sender-name">다솜이</span>
+                        ${responseHtml}
+                    </div>
+                    <span class="message-time">${getCurrentTime()}</span>
+                `;
+
+                chatBody.appendChild(botRow);
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }, 400);
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
+
